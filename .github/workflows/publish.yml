@@ -1,0 +1,61 @@
+name: Publish v1.0.0 source and APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download source archive
+        run: |
+          curl -fsSL -X POST --retry 5 --retry-delay 5 --max-time 300 \
+            -o /tmp/agri-source.tar.gz \
+            https://temp.sh/nDUMX/AGRI-source-v1.0.0.tar.gz
+          echo "026b2e402dd875d8dfa291127fd9ec99afe1166bb0a44c96466900667af9daeb  /tmp/agri-source.tar.gz" | sha256sum -c -
+
+      - name: Extract source into repository
+        run: |
+          tar xzf /tmp/agri-source.tar.gz -C .
+          git status --short | head -40
+
+      - name: Commit source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes"
+          else
+            git commit -m "Publish AGRI v1.0.0 source [skip ci]"
+            git push
+          fi
+
+      - name: Download APK
+        run: |
+          curl -fsSL -X POST --retry 5 --retry-delay 5 --max-time 280 \
+            -o AGRI-1.0.0-arm.apk \
+            https://temp.sh/EOOEW/AGRI-1.0.0-arm.apk
+          echo "9a0f2bc6fd635846aeafc97601289e70452ec7342383c0398f7acf11783e925c  AGRI-1.0.0-arm.apk" | sha256sum -c -
+
+      - name: Prepare release files
+        run: |
+          cp /tmp/agri-source.tar.gz AGRI-source-v1.0.0.tar.gz
+          sha256sum AGRI-1.0.0-arm.apk AGRI-source-v1.0.0.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload v1.0.0 AGRI-1.0.0-arm.apk AGRI-source-v1.0.0.tar.gz SHA256SUMS.txt \
+            --clobber --repo "$GITHUB_REPOSITORY"
