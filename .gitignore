@@ -1,0 +1,30 @@
+# Gradle / Android
+.gradle/
+build/
+app/build/
+.kotlin/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing secrets — never commit
+keystore.properties
+*.jks
+*.keystore
+*.p12
+
+# Backend runtime data
+server/node_modules/
+server/data/
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AGRI" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/agri_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/agri_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorAccent">@color/agri_violet</item>
+    </style>
+
+    <style name="Theme.AGRI.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/agri_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.AGRI</item>
+    </style>
+</resources>
