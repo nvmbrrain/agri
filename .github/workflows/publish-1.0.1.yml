@@ -1,0 +1,61 @@
+name: Publish v1.0.1 source and APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download source archive
+        run: |
+          curl -fsSL --retry 5 --retry-delay 5 --max-time 300 \
+            -H "Accept: application/octet-stream" \
+            -o /tmp/agri-source.tar.gz \
+            https://filebin.net/agri-101-k7m2x9/AGRI-source-v1.0.1.tar.gz
+          echo "1922618e37b880e8ce2ca3d6324438f2863479fd2b8be036aef5eb23e2d0ec03  /tmp/agri-source.tar.gz" | sha256sum -c -
+
+      - name: Extract source into repository
+        run: |
+          tar xzf /tmp/agri-source.tar.gz -C .
+          git status --short | head -40
+
+      - name: Commit source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes"
+          else
+            git commit -m "Publish AGRI v1.0.1 source [skip ci]"
+            git push
+          fi
+
+      - name: Download APK
+        run: |
+          curl -fsSL --retry 5 --retry-delay 5 --max-time 280 \
+            -H "Accept: application/octet-stream" \
+            -o AGRI-1.0.1-arm.apk \
+            https://filebin.net/agri-101-k7m2x9/AGRI-1.0.1-arm.apk
+          echo "39e0db3ed091beea6a5cf911bea178f370c6eae7f8b3addaad72f487ac1e7ba8  AGRI-1.0.1-arm.apk" | sha256sum -c -
+
+      - name: Prepare release files
+        run: |
+          cp /tmp/agri-source.tar.gz AGRI-source-v1.0.1.tar.gz
+          sha256sum AGRI-1.0.1-arm.apk AGRI-source-v1.0.1.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.1 AGRI-1.0.1-arm.apk AGRI-source-v1.0.1.tar.gz SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --title "AGRI v1.0.1" --latest \
+            --notes "AGRI v1.0.1. New in Settings: Server address. Point a saved portal at a new address of the same relay (for example after a tunnel address change) and keep the same password, inbox, device keys and history. Also fixed WorkManager on-demand initialization so the release build passes lint."
