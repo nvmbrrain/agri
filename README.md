@@ -8,6 +8,7 @@ AGRI is a native Android private messaging app with its own self-hosted relay. I
 ## Features
 
 - **Password portals.** Type a shared password and the app derives a portal id on the device. Everyone with the same password joins the same private inbox and appears automatically. A different password opens a different, isolated portal with its own accounts, devices, contacts, messages and media. The raw password is never sent to the server; only a one-way proof is sent.
+- **Server address change.** In Settings, point a saved portal at a new address of the same relay (for example after a tunnel address change). The password, account, device keys, inbox and local history stay the same.
 - **End-to-end encryption.** Pairwise Signal sessions (X3DH, Kyber post-quantum prekeys, Double Ratchet) encrypt message bodies, captions, reply previews, reaction payloads, media keys and file names. The relay only stores ciphertext envelopes.
 - **Media.** Photos, videos, documents, audio and voice notes are compressed/prepared on device, encrypted with a per-file AES-256-GCM key and IV, uploaded in chunks, and decrypted only on the recipient's device. Voice notes support a waveform, play/pause, speed (1x/1.5x/2x) and press-hold recording with slide-up cancel.
 - **Reactions.** ❤️ 😂 👍 🔥 😢 🙏 🥀 😭

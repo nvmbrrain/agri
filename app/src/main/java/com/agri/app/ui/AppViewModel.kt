@@ -507,6 +507,18 @@ class AppViewModel @Inject constructor(
         }
     }
 
+    fun changeServerAddress(input: String, onDone: (Boolean, String?) -> Unit) {
+        viewModelScope.launch {
+            val result = repository.changeServerAddress(input)
+            result.onSuccess {
+                emit("Server address changed.")
+                onDone(true, null)
+            }.onFailure { e ->
+                onDone(false, e.message ?: "Could not change the server address.")
+            }
+        }
+    }
+
     fun localFingerprint(): String = repository.localFingerprint()
     fun contactFingerprint(identityKey: String): String = repository.contactFingerprint(identityKey)
 

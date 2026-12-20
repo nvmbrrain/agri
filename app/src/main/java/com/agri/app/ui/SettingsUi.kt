@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
@@ -79,6 +80,10 @@ fun SettingsHomeScreen(vm: AppViewModel, onNavigate: (String) -> Unit) {
     val c = LocalAgriColors.current
     val session by vm.session.collectAsState()
     val settings by vm.settings.collectAsState()
+    var showServerDialog by remember { mutableStateOf(false) }
+    var serverInput by remember { mutableStateOf("") }
+    var serverError by remember { mutableStateOf<String?>(null) }
+    var serverBusy by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(c.background)) {
         AgriTopBar(title = "Settings", subtitle = "Private portal preferences")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 28.dp)) {
@@ -102,6 +107,17 @@ fun SettingsHomeScreen(vm: AppViewModel, onNavigate: (String) -> Unit) {
             SectionTitle("Account")
             SettingsCard {
                 SettingRow("Profile", "Name, photo and how friends see you", Icons.Default.Person, onClick = { onNavigate("profile") })
+                SettingRow(
+                    "Server address",
+                    "Relay for this portal. Change it when your relay address changes.",
+                    Icons.Default.Dns,
+                    trailingText = "Change",
+                    onClick = {
+                        serverInput = session?.baseUrl ?: ""
+                        serverError = null
+                        showServerDialog = true
+                    },
+                )
                 SettingRow("Privacy", "Read receipts, typing, online status, previews", Icons.Default.Security, onClick = { onNavigate("privacy") })
                 SettingRow("Security", "App lock, biometrics, identity, active devices", Icons.Default.Lock, onClick = { onNavigate("security") })
             }
@@ -131,6 +147,44 @@ fun SettingsHomeScreen(vm: AppViewModel, onNavigate: (String) -> Unit) {
                 Text("AGRI ${BuildConfig.VERSION_NAME}", color = c.textSecondary, style = MaterialTheme.typography.bodySmall)
             }
         }
+    }
+
+    if (showServerDialog) {
+        AgriDialog(
+            title = "Server address",
+            text = "Type the new address of your relay. Same password, same inbox and same history. Use this when your tunnel address changes.\n\nCurrent: ${session?.baseUrl ?: "Not connected"}",
+            confirmText = if (serverBusy) "Checking…" else "Save address",
+            dismissText = "Cancel",
+            confirmEnabled = !serverBusy && serverInput.isNotBlank(),
+            onDismiss = { if (!serverBusy) showServerDialog = false },
+            onConfirm = {
+                serverBusy = true
+                serverError = null
+                vm.changeServerAddress(serverInput) { ok, message ->
+                    serverBusy = false
+                    if (ok) {
+                        showServerDialog = false
+                    } else {
+                        serverError = message ?: "Could not change the server address."
+                    }
+                }
+            },
+            content = {
+                Column {
+                    AgriTextField(
+                        value = serverInput,
+                        onValueChange = { serverInput = it; serverError = null },
+                        label = "New server address",
+                        placeholder = "https://your-agri-server.example",
+                        enabled = !serverBusy,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    )
+                    if (serverError != null) {
+                        Text(serverError ?: "", color = c.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+                    }
+                }
+            },
+        )
     }
 }
 
