@@ -43,7 +43,7 @@ jobs:
           curl -fsSL --retry 5 --retry-delay 5 --max-time 280 \
             -H "Accept: application/octet-stream" \
             -o AGRI-1.0.1-arm.apk \
-            https://filebin.net/agri-101-k7m2x9/AGRI-1.0.1-arm.apk
+            https://filebin.net/agri-101-k7m2x9/AGRI-1.0.1-arm.apk.bin
           echo "39e0db3ed091beea6a5cf911bea178f370c6eae7f8b3addaad72f487ac1e7ba8  AGRI-1.0.1-arm.apk" | sha256sum -c -
 
       - name: Prepare release files
